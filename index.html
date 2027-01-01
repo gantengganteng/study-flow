@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studyflow – AI Student Productivity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ════════════════════════════════════════════
+       DARK LIQUID GLASS – iOS 18 / Kiro Style
+    ════════════════════════════════════════════ */
+    :root {
+      /* Orb palette – light pastel */
+      --orb-a: rgba(180, 150, 255, 0.35);
+      --orb-b: rgba(130, 180, 255, 0.28);
+      --orb-c: rgba(220, 160, 255, 0.22);
+      --orb-d: rgba(160, 220, 255, 0.20);
+
+      /* Brand */
+      --accent:       #8b6fff;
+      --accent-2:     #a78bfa;
+      --accent-glow:  rgba(139, 111, 255, 0.50);
+      --accent-soft:  rgba(139, 111, 255, 0.18);
+
+      /* Semantic */
+      --green:  #30d158;
+      --orange: #ff9f0a;
+      --red:    #ff453a;
+      --blue:   #0a84ff;
+
+      /* Text — dark, high contrast for glass over photo */
+      --text-1: rgba(10, 8, 20, 0.95);
+      --text-2: rgba(10, 8, 20, 0.65);
+      --text-3: rgba(10, 8, 20, 0.40);
+
+      /* Light glass layers */
+      --mat-thin:   rgba(255, 255, 255, 0.45);
+      --mat-reg:    rgba(255, 255, 255, 0.55);
+      --mat-thick:  rgba(255, 255, 255, 0.60);
+      --mat-chrome: rgba(255, 255, 255, 0.70);
+
+      /* Borders — subtle dark rim on light */
+      --rim-top:  rgba(255, 255, 255, 0.90);
+      --rim-side: rgba(255, 255, 255, 0.60);
+      --rim-bot:  rgba(180, 160, 220, 0.20);
+
+      /* Borders — subtle white rim on light */
+      --rim-top:  rgba(255, 255, 255, 0.90);
+      --rim-side: rgba(255, 255, 255, 0.60);
+      --rim-bot:  rgba(180, 160, 220, 0.20);
+
+      /* Shadows — soft light */
+      --shadow-sm: 0 2px 8px rgba(120, 100, 200, 0.10);
+      --shadow-md: 0 8px 28px rgba(120, 100, 200, 0.14), 0 2px 8px rgba(120, 100, 200, 0.08);
+      --shadow-lg: 0 20px 56px rgba(120, 100, 200, 0.16), 0 4px 14px rgba(120, 100, 200, 0.10);
+      --shadow-xl: 0 32px 80px rgba(120, 100, 200, 0.18), 0 8px 24px rgba(120, 100, 200, 0.12);
+
+      /* Blur */
+      --blur-thin:  blur(16px) saturate(150%);
+      --blur-reg:   blur(28px) saturate(160%);
+      --blur-thick: blur(44px) saturate(180%);
+
+      /* Radius */
+      --r-xs:   8px;
+      --r-sm:   12px;
+      --r-md:   18px;
+      --r-lg:   24px;
+      --r-xl:   32px;
+      --r-pill: 999px;
+
+      /* Spacing */
+      --gap: 16px;
+    }
+
+    /* ─── Reset ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+    /* teks di dalam card/glass dapat shadow tipis supaya tetap terbaca */
+    .card, .glass, .glass-thick, .glass-chrome,
+    .sidebar, .topbar {
+      text-shadow: 0 1px 3px rgba(255,255,255,0.40);
+    }
+
+    /* ─── Base ───────────────────────────────── */
+    body {
+      font-family: "Inter", -apple-system, "SF Pro Display", BlinkMacSystemFont, sans-serif;
+      color: var(--text-1);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      background: #4a7a4a;
+      font-weight: 500;
+    }
+
+    /* ─── Dynamic background ─────────────────── */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image: url('https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Animated orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      animation: orbFloat 22s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb { display: none; }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25%       { transform: translate(40px, -30px) scale(1.05); }
+      50%       { transform: translate(-20px, 50px) scale(0.96); }
+      75%       { transform: translate(30px, 20px) scale(1.03); }
+    }
+
+    /* ─── Glass mixin classes ─────────────────── */
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(48px) saturate(180%);
+      -webkit-backdrop-filter: blur(48px) saturate(180%);
+      border-top:   2px solid rgba(255, 255, 255, 0.70);
+      border-left:  1.5px solid rgba(255, 255, 255, 0.45);
+      border-right: 1px solid rgba(255, 255, 255, 0.25);
+      border-bottom:1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: var(--shadow-md), inset 0 2px 0 rgba(255,255,255,0.70), inset 0 0 16px rgba(255,255,255,0.06);
+    }
+
+    .glass-thick {
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(56px) saturate(200%);
+      -webkit-backdrop-filter: blur(56px) saturate(200%);
+      border-top:   2px solid rgba(255, 255, 255, 0.75);
+      border-left:  1.5px solid rgba(255, 255, 255, 0.50);
+      border-right: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom:1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-lg), inset 0 2px 0 rgba(255,255,255,0.75), inset 0 0 20px rgba(255,255,255,0.08);
+    }
+
+    .glass-chrome {
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(56px) saturate(200%);
+      -webkit-backdrop-filter: blur(56px) saturate(200%);
+      border-top:   2px solid rgba(255, 255, 255, 0.80);
+      border-left:  1.5px solid rgba(255, 255, 255, 0.55);
+      border-right: 1px solid rgba(255, 255, 255, 0.30);
+      border-bottom:1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-xl), inset 0 2px 0 rgba(255,255,255,0.80), inset 0 0 24px rgba(255,255,255,0.10);
+    }
+
+    /* Specular highlight + streak */
+    .glass::after, .glass-thick::after, .glass-chrome::after,
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        /* streak diagonal di kanan atas */
+        radial-gradient(ellipse 60% 30% at 80% 10%, rgba(255,255,255,0.55) 0%, transparent 70%),
+        /* top glow */
+        linear-gradient(180deg, rgba(255,255,255,0.40) 0%, rgba(255,255,255,0.05) 35%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* streak juga di task-item dan cal-cell */
+    .task-item, .cal-cell {
+      position: relative;
+      overflow: hidden;
+    }
+    .task-item::after, .cal-cell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse 50% 25% at 75% 8%, rgba(255,255,255,0.50) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(255,255,255,0.35) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    /* ─── Layout ──────────────────────────────── */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: var(--gap);
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--gap);
+      min-height: 100vh;
+      transition: grid-template-columns 0.32s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .app-shell.collapsed { grid-template-columns: 74px 1fr; }
+
+    /* ─── Sidebar ─────────────────────────────── */
+    .sidebar {
+      border-radius: var(--r-xl);
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: var(--gap);
+      height: calc(100vh - 2 * var(--gap));
+      overflow: hidden;
+      transition: width 0.32s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      gap: 10px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #9f7afa, #7c5dfa 50%, #5a3fd8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: -0.02em;
+      box-shadow: 0 8px 22px rgba(124,93,250,0.38), inset 0 1px 0 rgba(255,255,255,0.4);
+      position: relative;
+    }
+    .logo-badge::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.28) 0%, transparent 60%);
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-title { font-weight: 700; font-size: 1rem; letter-spacing: -0.025em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.7rem; color: var(--text-2); letter-spacing: 0.01em; white-space: nowrap; }
+
+    .collapse-btn {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border: none;
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.75);
+      border-radius: 9px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      color: var(--text-2);
+      transition: all 0.2s;
+    }
+    .collapse-btn:hover { background: rgba(255,255,255,0.80); color: var(--text-1); }
+
+    .app-shell.collapsed .brand-text,
+    .app-shell.collapsed .nav-label,
+    .app-shell.collapsed .sidebar-footer-text { display: none; }
+
+    /* Nav */
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      padding: 11px 12px;
+      border-radius: var(--r-md);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+    .nav-btn .nav-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-1);
+      transform: translateX(2px);
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(139,111,255,0.20), rgba(139,111,255,0.12));
+      color: var(--accent-2);
+      font-weight: 650;
+      box-shadow: inset 0 0 0 1px rgba(139,111,255,0.25), 0 2px 8px rgba(139,111,255,0.12);
+    }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.60);
+      font-size: 0.76rem;
+      color: var(--text-2);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--orange);
+      box-shadow: 0 0 5px var(--orange);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    .status-dot.ok { background: var(--green); box-shadow: 0 0 5px var(--green); animation: none; }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ─── Main ────────────────────────────────── */
+    .main { display: flex; flex-direction: column; gap: var(--gap); }
+
+    /* ─── Topbar ──────────────────────────────── */
+    .topbar {
+      border-radius: var(--r-xl);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+    }
+
+    .topbar h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+    .topbar p  { font-size: 0.82rem; color: var(--text-2); margin-top: 2px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* ─── Buttons ─────────────────────────────── */
+    .btn {
+      border: 0;
+      border-radius: var(--r-pill);
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s, background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:active { transform: scale(0.95) !important; }
+
+    .btn-primary {
+      background: linear-gradient(145deg, #9f7afa, #7c5dfa 50%, #6248e8);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(124,93,250,0.32), inset 0 1px 0 rgba(255,255,255,0.32);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(124,93,250,0.42);
+    }
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-1);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.70);
+    }
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.20);
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+
+    .btn-danger { color: var(--red); }
+
+    /* ─── Pages ───────────────────────────────── */
+    .page { display: none; animation: pgIn 0.28s cubic-bezier(0.16,1,0.3,1); }
+    .page.active { display: flex; flex-direction: column; gap: var(--gap); }
+
+    @keyframes pgIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ─── Grids ───────────────────────────────── */
+    .grid-4    { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--gap); }
+    .grid-2    { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--gap); }
+    .grid-main { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--gap); }
+
+    /* ─── Cards ───────────────────────────────── */
+    .card {
+      border-radius: var(--r-xl);
+      padding: 22px;
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(48px) saturate(180%);
+      -webkit-backdrop-filter: blur(48px) saturate(180%);
+      border-top:   2px solid rgba(255, 255, 255, 0.72);
+      border-left:  1.5px solid rgba(255, 255, 255, 0.48);
+      border-right: 1px solid rgba(255, 255, 255, 0.26);
+      border-bottom:1px solid rgba(255, 255, 255, 0.10);
+      box-shadow:
+        var(--shadow-lg),
+        inset 0 2px 0 rgba(255,255,255,0.72),
+        inset 0 0 20px rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(175deg, rgba(255,255,255,0.06) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    /* KPI card accent strip */
+    .kpi-card { position: relative; }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 22px; right: 22px;
+      height: 2px;
+      border-radius: 0 0 2px 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      opacity: 0.5;
+    }
+
+    .kpi-label { font-size: 0.75rem; color: var(--text-2); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .kpi-value { font-size: 2.4rem; font-weight: 800; margin-top: 6px; letter-spacing: -0.04em; color: var(--text-1); line-height: 1; }
+    .kpi-icon  { font-size: 1.5rem; margin-bottom: 4px; }
+
+    /* ─── Progress bar ────────────────────────── */
+    .progress-card {
+      padding: 18px 22px;
+      border-radius: var(--r-xl);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .progress-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .progress-pct {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--r-pill);
+      background: rgba(139, 111, 255, 0.15);
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--r-pill);
+      background: linear-gradient(90deg, #8b6fff, #a78bfa);
+      box-shadow: 0 0 10px rgba(139, 111, 255, 0.45);
+      transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      width: 0%;
+    }
+
+    .section-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; letter-spacing: -0.01em; }
+
+    /* ─── Task items ──────────────────────────── */
+    .task-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .task-item {
+      padding: 14px 16px;
+      border-radius: var(--r-lg);
+      background: rgba(255, 255, 255, 0.10);
+      border-top: 1px solid rgba(255, 255, 255, 0.68);
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+      border-right: 1px solid rgba(255, 255, 255, 0.24);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s, background 0.2s;
+    }
+    .task-item:hover { transform: translateY(-1px); background: rgba(255,255,255,0.08); box-shadow: 0 6px 20px rgba(0,0,0,0.30); }
+
+    .task-title { font-weight: 600; font-size: 0.9rem; line-height: 1.3; }
+    .task-title.done { text-decoration: line-through; color: var(--text-2); }
+    .task-desc { font-size: 0.8rem; color: var(--text-2); margin-top: 3px; line-height: 1.4; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .task-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+    /* ─── Badges ──────────────────────────────── */
+    .badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      letter-spacing: 0.02em;
+    }
+    .prio-LOW    { background: rgba(48,209,88,0.14);  color: #1a8c3d; }
+    .prio-MEDIUM { background: rgba(255,159,10,0.14); color: #b86800; }
+    .prio-HIGH   { background: rgba(255,69,58,0.14);  color: #c0221a; }
+
+    .dl-NORMAL    { background: rgba(124,93,250,0.12); color: #5a3fd8; }
+    .dl-SOON      { background: rgba(255,159,10,0.14); color: #b86800; }
+    .dl-URGENT    { background: rgba(255,69,58,0.14);  color: #c0221a; }
+    .dl-OVERDUE   { background: rgba(255,69,58,0.20);  color: #c0221a; }
+    .dl-COMPLETED { background: rgba(48,209,88,0.14);  color: #1a8c3d; }
+
+    /* ─── Toolbar / inputs ────────────────────── */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+
+    .input, .select, .textarea {
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.70);
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+      border-right: 1px solid rgba(255, 255, 255, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: var(--text-1);
+      font-family: inherit;
+      transition: border 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none;
+    }
+    .input::placeholder { color: var(--text-3); }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: rgba(139, 111, 255, 0.55);
+      box-shadow: 0 0 0 3px rgba(139, 111, 255, 0.18);
+      background: rgba(255, 255, 255, 0.10);
+    }
+    .select { appearance: none; cursor: pointer; color: var(--text-1); }
+    .select option { background: #f5f0ff; color: var(--text-1); }
+
+    /* ─── Calendar ────────────────────────────── */
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 7px; }
+    .cal-day-head { text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--text-2); padding: 6px 0; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .cal-cell {
+      min-height: 96px;
+      padding: 8px;
+      border-radius: var(--r-md);
+      background: rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.68);
+      border-left: 1px solid rgba(255, 255, 255, 0.42);
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .cal-cell:hover { background: rgba(255,255,255,0.09); transform: scale(1.02); }
+    .cal-cell.selected {
+      background: linear-gradient(145deg, rgba(139,111,255,0.20), rgba(139,111,255,0.10));
+      border-color: rgba(139,111,255,0.40);
+      box-shadow: 0 0 0 2px rgba(139,111,255,0.25), 0 4px 14px rgba(139,111,255,0.15);
+    }
+    .cal-date { font-size: 0.78rem; font-weight: 700; }
+    .cal-pill { font-size: 0.65rem; padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+
+    /* ─── Timer ───────────────────────────────── */
+    .timer-box { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 10px 0; }
+
+    .ring-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 12px 30px rgba(124,93,250,0.18));
+    }
+    .ring-wrap svg { transform: rotate(-90deg); width: 210px; height: 210px; position: absolute; }
+    .ring-text { position: relative; text-align: center; z-index: 1; }
+    .ring-time { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.04em; color: var(--text-1); }
+    .ring-mode { font-size: 0.72rem; color: var(--text-2); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+    /* ─── Chat ────────────────────────────────── */
+    .chat-box {
+      height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 6px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(124,93,250,0.2) transparent;
+    }
+    .chat-box::-webkit-scrollbar { width: 4px; }
+    .chat-box::-webkit-scrollbar-track { background: transparent; }
+    .chat-box::-webkit-scrollbar-thumb { background: rgba(124,93,250,0.20); border-radius: 4px; }
+
+    .bubble {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      animation: bubbleIn 0.22s cubic-bezier(0.16,1,0.3,1);
+    }
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to   { opacity: 1; transform: none; }
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: linear-gradient(145deg, #9f7afa, #7c5dfa 60%, #6248e8);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(124,93,250,0.28);
+      border-bottom-right-radius: 6px;
+    }
+    .bubble.assistant {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.60);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.10);
+      border-bottom-left-radius: 6px;
+    }
+
+    /* ─── Bar chart ───────────────────────────── */
+    .bar-chart { display: grid; grid-template-columns: repeat(7,1fr); gap: 10px; align-items: end; height: 180px; padding-top: 16px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar-fill {
+      width: 100%;
+      max-width: 36px;
+      border-radius: 12px 12px 4px 4px;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+      min-height: 6px;
+      transition: height 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 4px 12px rgba(124,93,250,0.22);
+    }
+    .bar-label { font-size: 0.72rem; color: var(--text-2); font-weight: 600; }
+
+    /* ─── Modal ───────────────────────────────── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24,24,36,0.30);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; animation: bkdIn 0.22s ease; }
+    @keyframes bkdIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      border-radius: var(--r-xl);
+      padding: 26px;
+      animation: modalIn 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.90) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+    .form-grid { display: flex; flex-direction: column; gap: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-label { font-size: 0.78rem; font-weight: 600; color: var(--text-2); display: block; margin-bottom: 5px; }
+
+    /* ─── Bottom nav (mobile) ─────────────────── */
+    .bottom-nav { display: none; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; padding-bottom: 90px; }
+      .sidebar { display: none; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-main { grid-template-columns: 1fr; }
+
+      .bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        border-radius: var(--r-xl);
+        padding: 7px 4px;
+        z-index: 50;
+      }
+      .bottom-nav button {
+        border: 0;
+        background: transparent;
+        font-size: 0.62rem;
+        font-weight: 600;
+        color: var(--text-2);
+        padding: 7px 2px;
+        border-radius: var(--r-md);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        transition: all 0.2s;
+      }
+      .bottom-nav button .nav-icon { font-size: 1.1rem; }
+      .bottom-nav button.active { color: var(--accent); }
+      .bottom-nav button.active .nav-icon { filter: drop-shadow(0 2px 4px var(--accent-glow)); }
+    }
+
+    /* ─── Dark mode ────────────────────────────── */
+    body.dark-mode {
+      --text-1: rgba(255, 255, 255, 0.92);
+      --text-2: rgba(255, 255, 255, 0.55);
+      --text-3: rgba(255, 255, 255, 0.30);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.40);
+      --shadow-md: 0 8px 28px rgba(0,0,0,0.50), 0 2px 8px rgba(0,0,0,0.35);
+      --shadow-lg: 0 20px 56px rgba(0,0,0,0.60), 0 4px 14px rgba(0,0,0,0.40);
+      --shadow-xl: 0 32px 80px rgba(0,0,0,0.70), 0 8px 24px rgba(0,0,0,0.45);
+    }
+    body.dark-mode .bg-canvas {
+      background-image: url('https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1920&q=80');
+      filter: brightness(0.45) saturate(0.7);
+    }
+    body.dark-mode .card,
+    body.dark-mode .glass,
+    body.dark-mode .glass-thick,
+    body.dark-mode .glass-chrome {
+      background: rgba(20, 18, 35, 0.45);
+      border-top:   2px solid rgba(255, 255, 255, 0.18);
+      border-left:  1.5px solid rgba(255, 255, 255, 0.12);
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom:1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: var(--shadow-lg), inset 0 2px 0 rgba(255,255,255,0.14), inset 0 0 20px rgba(255,255,255,0.04);
+    }
+    body.dark-mode .task-item {
+      background: rgba(20, 18, 35, 0.40);
+      border-top:   1px solid rgba(255, 255, 255, 0.16);
+      border-left:  1px solid rgba(255, 255, 255, 0.10);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom:1px solid rgba(255, 255, 255, 0.03);
+    }
+    body.dark-mode .input,
+    body.dark-mode .select,
+    body.dark-mode .textarea {
+      background: rgba(20, 18, 35, 0.40);
+      border-top:   1px solid rgba(255, 255, 255, 0.18);
+      border-left:  1px solid rgba(255, 255, 255, 0.10);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom:1px solid rgba(255, 255, 255, 0.03);
+      color: rgba(255,255,255,0.92);
+    }
+    body.dark-mode .cal-cell {
+      background: rgba(20, 18, 35, 0.38);
+      border-top:   1px solid rgba(255, 255, 255, 0.15);
+      border-left:  1px solid rgba(255, 255, 255, 0.09);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom:1px solid rgba(255, 255, 255, 0.03);
+    }
+    body.dark-mode .btn-glass {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      color: rgba(255,255,255,0.90);
+    }
+    body.dark-mode .sidebar-footer {
+      background: rgba(20, 18, 35, 0.40);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    body.dark-mode .card,
+    body.dark-mode .glass,
+    body.dark-mode .glass-thick,
+    body.dark-mode .sidebar,
+    body.dark-mode .topbar {
+      text-shadow: 0 1px 3px rgba(0,0,0,0.50);
+    }
+    body.dark-mode .select option { background: #1a1530; }
+
+    /* ─── Reduced motion ──────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .orb { animation: none; }
+    }
+
+    /* ─── Scrollbar ───────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(124,93,250,0.18); border-radius: 5px; }
+
+    /* ─── Divider ─────────────────────────────── */
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent); margin: 4px 0; }
+
+    /* ─── Empty state ─────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--text-2);
+      font-size: 0.85rem;
+    }
+    .empty-state .empty-icon { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+
+    /* ─── Chip row for AI quick actions ──────── */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 7px 14px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-1);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      backdrop-filter: blur(12px);
+    }
+    .chip:hover { background: rgba(255,255,255,0.13); transform: translateY(-1px); }
+
+    /* Focus ring for accessibility */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- Layered background -->
+  <div class="bg-canvas"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+
+  <div class="app-shell" id="appShell">
+
+    <!-- ══════════ SIDEBAR ══════════ -->
+    <aside class="sidebar glass-thick">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="logo-badge">SF</div>
+          <div class="brand-text">
+            <div class="brand-title">Studyflow</div>
+            <div class="brand-sub">Liquid Glass AI</div>
+          </div>
+        </div>
+        <button class="collapse-btn" id="toggleSidebarBtn" title="Ciutkan" aria-label="Toggle sidebar">⇄</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <nav class="nav-list" aria-label="Navigasi Utama">
+        <button class="nav-btn active" data-page="dashboard">
+          <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-btn" data-page="tasks">
+          <span class="nav-icon">✅</span><span class="nav-label">My Tasks</span>
+        </button>
+        <button class="nav-btn" data-page="calendar">
+          <span class="nav-icon">📅</span><span class="nav-label">Study Calendar</span>
+        </button>
+        <button class="nav-btn" data-page="ai">
+          <span class="nav-icon">✨</span><span class="nav-label">AI Assistant</span>
+        </button>
+        <button class="nav-btn" data-page="progress">
+          <span class="nav-icon">📈</span><span class="nav-label">Progress</span>
+        </button>
+        <button class="nav-btn" data-page="timer">
+          <span class="nav-icon">⏱️</span><span class="nav-label">Focus Timer</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-text">
+          <span class="status-dot" id="apiStatusDot"></span>
+          <span id="apiStatusText">Memeriksa Gemini API…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ══════════ MAIN ══════════ -->
+    <main class="main">
+
+      <!-- Topbar -->
+      <header class="topbar glass">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle">Ringkasan tugas, jadwal, fokus, dan asisten AI kamu.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-glass" id="contrastBtn" type="button">🌙 Mode Gelap</button>
+          <button class="btn btn-primary" id="openTaskModalBtn" type="button">
+            <span>+</span> Tugas Baru
+          </button>
+        </div>
+      </header>
+
+      <!-- ── DASHBOARD ── -->
+      <section class="page active" id="page-dashboard">
+        <div class="grid-4">
+          <div class="card kpi-card">
+            <div class="kpi-icon">📋</div>
+            <div class="kpi-label">Total Tugas</div>
+            <div class="kpi-value" id="kpiTotal">0</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-icon">⏳</div>
+            <div class="kpi-label">Belum Selesai</div>
+            <div class="kpi-value" id="kpiPending">0</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-label">Sudah Selesai</div>
+            <div class="kpi-value" id="kpiDone">0</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-icon">🎯</div>
+            <div class="kpi-label">Sesi Fokus</div>
+            <div class="kpi-value" id="kpiFocus">0</div>
+          </div>
+        </div>
+
+        <!-- Progress Tugas Hari Ini -->
+        <div class="card progress-card glass">
+          <div class="progress-header">
+            <span class="progress-label">📊 Progres Tugas Hari Ini</span>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="grid-main">
+          <div class="card">
+            <div class="section-title">
+              <span>🔥 Tugas Mendesak</span>
+            </div>
+            <div class="task-list" id="dashUrgentTasks"></div>
+          </div>
+          <div class="card">
+            <div class="section-title"><span>⏱️ Mini Focus Timer</span></div>
+            <div class="timer-box" id="dashTimerMount"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-title"><span>📅 Jadwal Minggu Ini</span></div>
+            <div class="task-list" id="dashWeekSchedule"></div>
+          </div>
+          <div class="card">
+            <div class="section-title"><span>✨ Akses Cepat AI</span></div>
+            <p style="font-size:0.83rem;color:var(--text-2);margin-bottom:14px;line-height:1.5;">API Key tersimpan aman di backend (.env). Minta AI untuk menyusun jadwal atau menganalisis tugas.</p>
+            <div class="chip-row">
+              <div class="chip" onclick="goToAIWithPrompt('Buatkan jadwal belajar berdasarkan daftar tugasku.')">📅 Buat Jadwal</div>
+              <div class="chip" onclick="goToAIWithPrompt('Tugas mana yang harus saya kerjakan terlebih dahulu?')">🏅 Prioritas</div>
+              <div class="chip" onclick="goToAIWithPrompt('Analisis deadline tugas saya dan beri peringatan.')">⚠️ Analisis</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── MY TASKS ── -->
+      <section class="page" id="page-tasks">
+        <div class="card">
+          <div class="toolbar">
+            <input class="input" id="searchInput" placeholder="🔍  Cari judul tugas…" style="flex:1;min-width:200px;" />
+            <select class="select" id="statusFilter">
+              <option value="ALL">Semua Status</option>
+              <option value="PENDING">Belum Selesai</option>
+              <option value="COMPLETED">Selesai</option>
+            </select>
+            <select class="select" id="priorityFilter">
+              <option value="ALL">Semua Prioritas</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+          </div>
+          <div class="task-list" id="tasksList"></div>
+        </div>
+      </section>
+
+      <!-- ── STUDY CALENDAR ── -->
+      <section class="page" id="page-calendar">
+        <div class="card">
+          <div class="toolbar" style="justify-content:space-between;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn btn-glass" id="prevMonthBtn">←</button>
+              <strong id="calendarLabel" style="font-size:0.95rem;letter-spacing:-0.01em;"></strong>
+              <button class="btn btn-glass" id="nextMonthBtn">→</button>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-glass" id="viewMonthBtn">Bulanan</button>
+              <button class="btn btn-glass" id="viewWeekBtn">Mingguan</button>
+              <button class="btn btn-primary" id="addTaskOnSelectedDateBtn">+ Tugas</button>
+            </div>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><span id="selectedDateLabel">Tugas pada tanggal terpilih</span></div>
+          <div class="task-list" id="selectedDateTasks"></div>
+        </div>
+      </section>
+
+      <!-- ── AI ASSISTANT ── -->
+      <section class="page" id="page-ai">
+        <div class="card">
+          <div class="toolbar">
+            <div class="chip" onclick="sendChat('Buatkan jadwal belajar berdasarkan daftar tugas saya.')">📅 Buat Jadwal</div>
+            <div class="chip" onclick="sendChat('Analisis deadline tugas saya dan beri peringatan jika ada yang berdekatan.')">⚠️ Deadline</div>
+            <div class="chip" onclick="sendChat('Bagi tugas prioritas tertinggi saya menjadi langkah-langkah kecil.')">🧩 Pecah Tugas</div>
+            <div class="chip" onclick="clearChatHistory()" style="color:var(--red);">🗑️ Hapus Chat</div>
+          </div>
+          <div class="chat-box" id="chatBox"></div>
+          <form id="chatForm" style="display:flex;gap:9px;margin-top:12px;">
+            <input class="input" id="chatInput" placeholder="Tanya AI tentang tugas, materi, atau strategi belajar…" style="flex:1;" required />
+            <button class="btn btn-primary" type="submit" style="border-radius:50%;width:44px;height:44px;padding:0;justify-content:center;flex-shrink:0;">➤</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ── PROGRESS ── -->
+      <section class="page" id="page-progress">
+        <div class="grid-4">
+          <div class="card kpi-card"><div class="kpi-icon">✅</div><div class="kpi-label">Selesai</div><div class="kpi-value" id="progDone">0</div></div>
+          <div class="card kpi-card"><div class="kpi-icon">⏳</div><div class="kpi-label">Belum Selesai</div><div class="kpi-value" id="progPending">0</div></div>
+          <div class="card kpi-card"><div class="kpi-icon">📊</div><div class="kpi-label">Persentase</div><div class="kpi-value" id="progPct">0%</div></div>
+          <div class="card kpi-card"><div class="kpi-icon">⏱️</div><div class="kpi-label">Waktu Fokus</div><div class="kpi-value" id="progMinutes">0m</div></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><span>📈 Grafik Sesi Fokus 7 Hari</span></div>
+          <div class="bar-chart" id="focusChart"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><span>🏆 Riwayat Tugas Selesai</span></div>
+          <div class="task-list" id="completedHistory"></div>
+        </div>
+      </section>
+
+      <!-- ── FOCUS TIMER ── -->
+      <section class="page" id="page-timer">
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-title" style="justify-content:center;"><span>⏱️ Focus Timer</span></div>
+            <div class="chip-row" style="justify-content:center;margin-bottom:6px;">
+              <div class="chip" onclick="setTimerMode('focus', 25)">Fokus 25m</div>
+              <div class="chip" onclick="setTimerMode('short', 5)">Istirahat 5m</div>
+              <div class="chip" onclick="setTimerMode('long', 15)">Istirahat 15m</div>
+            </div>
+            <div class="timer-box" id="mainTimerMount"></div>
+            <div class="chip-row" style="justify-content:center;margin-top:8px;">
+              <input class="input" type="number" id="customMinutesInput" min="1" max="180" value="25" style="width:90px;text-align:center;" />
+              <button class="btn btn-glass" id="applyCustomMinutesBtn">Atur</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title"><span>📋 Riwayat Sesi</span></div>
+            <div class="task-list" id="focusHistoryList"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="bottom-nav glass-chrome" aria-label="Navigasi Mobile">
+    <button class="active" data-page="dashboard"><span class="nav-icon">📊</span>Home</button>
+    <button data-page="tasks"><span class="nav-icon">✅</span>Tasks</button>
+    <button data-page="calendar"><span class="nav-icon">📅</span>Cal</button>
+    <button data-page="ai"><span class="nav-icon">✨</span>AI</button>
+    <button data-page="progress"><span class="nav-icon">📈</span>Stats</button>
+    <button data-page="timer"><span class="nav-icon">⏱️</span>Timer</button>
+  </nav>
+
+  <!-- Task modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal glass-chrome">
+      <h2 id="modalTitle">Tambah Tugas Baru</h2>
+      <form class="form-grid" id="taskForm">
+        <input type="hidden" id="taskId" />
+        <label>
+          <span class="form-label">Judul Tugas</span>
+          <input class="input" id="taskTitle" required style="width:100%;" />
+        </label>
+        <label>
+          <span class="form-label">Deskripsi</span>
+          <textarea class="textarea" id="taskDesc" rows="3" style="width:100%;resize:vertical;"></textarea>
+        </label>
+        <div class="form-row">
+          <label>
+            <span class="form-label">Tanggal Deadline</span>
+            <input class="input" type="date" id="taskDate" required style="width:100%;" />
+          </label>
+          <label>
+            <span class="form-label">Jam Deadline</span>
+            <input class="input" type="time" id="taskTime" value="23:59" required style="width:100%;" />
+          </label>
+        </div>
+        <label>
+          <span class="form-label">Prioritas</span>
+          <select class="select" id="taskPriority" style="width:100%;">
+            <option value="LOW">LOW (Hijau)</option>
+            <option value="MEDIUM">MEDIUM (Oranye)</option>
+            <option value="HIGH">HIGH (Merah)</option>
+          </select>
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:6px;">
+          <button class="btn btn-glass" type="button" id="closeModalBtn">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* ─── State ─────────────────────────────── */
+    const STORAGE_KEY = "studyflow_state_v1";
+    let state = {
+      tasks: [],
+      focusHistory: [],
+      chatHistory: [],
+      timer: { mode:"focus", durationSec:1500, remainingSec:1500, running:false, endTimestamp:null }
+    };
+
+    let calCursor = new Date();
+    let calView = "month";
+    let selectedDateStr = new Date().toISOString().slice(0,10);
+
+    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    async function syncToServer() {
+      saveLocal();
+      try {
+        await fetch("/api/data", {
+          method: "PUT",
+          headers: { "Content-Type":"application/json" },
+          body: JSON.stringify({ tasks:state.tasks, focusHistory:state.focusHistory, chatHistory:state.chatHistory })
+        });
+      } catch {}
+    }
+
+    async function loadInitialData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { try { state = { ...state, ...JSON.parse(raw) }; } catch {} }
+      try {
+        const res = await fetch("/api/data");
+        if (res.ok) {
+          const db = await res.json();
+          if (Array.isArray(db.tasks) && db.tasks.length) state.tasks = db.tasks;
+          if (Array.isArray(db.focusHistory)) state.focusHistory = db.focusHistory;
+          if (Array.isArray(db.chatHistory) && db.chatHistory.length) state.chatHistory = db.chatHistory;
+        }
+      } catch {}
+      try {
+        const st = await (await fetch("/api/status")).json();
+        const dot = document.getElementById("apiStatusDot");
+        const txt = document.getElementById("apiStatusText");
+        if (st.apiKeyConfigured) { dot.classList.add("ok"); txt.textContent = "Gemini API siap ✓"; }
+        else { txt.textContent = "Isi GEMINI_API_KEY di .env"; }
+      } catch { document.getElementById("apiStatusText").textContent = "Mode lokal"; }
+      renderAll();
+    }
+
+    /* ─── Deadline logic ────────────────────── */
+    function computeDeadlineStatus(t) {
+      if (t.completed) return { code:"COMPLETED", label:"SELESAI" };
+      const target = new Date(`${t.deadlineDate}T${t.deadlineTime||"23:59"}:00`).getTime();
+      const diffDays = (target - Date.now()) / 86400000;
+      if (diffDays < 0)   return { code:"OVERDUE", label:"OVERDUE" };
+      if (diffDays <= 3)  return { code:"URGENT",  label:`${Math.max(0,Math.ceil(diffDays))}h lagi` };
+      if (diffDays <= 7)  return { code:"SOON",    label:`${Math.ceil(diffDays)}h lagi` };
+      return { code:"NORMAL", label:`${Math.ceil(diffDays)}h lagi` };
+    }
+
+    function escapeHtml(s="") {
+      return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    /* ─── Task item renderer ────────────────── */
+    function renderTaskItem(t, compact=false) {
+      const dl = computeDeadlineStatus(t);
+      return `
+        <div class="task-item">
+          <div style="flex:1;min-width:0;">
+            <div class="task-title ${t.completed?"done":""}">${escapeHtml(t.title)}</div>
+            ${t.description && !compact ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ""}
+            <div class="task-meta">
+              <span class="badge prio-${t.priority}">${t.priority}</span>
+              <span class="badge dl-${dl.code}">${dl.label}</span>
+              <span class="badge" style="background:rgba(24,24,36,0.07);color:var(--text-2);">${t.deadlineDate} ${t.deadlineTime}</span>
+            </div>
+          </div>
+          ${!compact ? `
+            <div class="task-actions">
+              <button class="btn btn-glass" style="padding:6px 11px;font-size:0.8rem;" onclick="toggleTaskDone('${t.id}')">${t.completed?"Batal":"✓"}</button>
+              <button class="btn btn-glass" style="padding:6px 11px;font-size:0.8rem;" onclick="openEditTask('${t.id}')">✏️</button>
+              <button class="btn btn-glass btn-danger" style="padding:6px 11px;font-size:0.8rem;" onclick="deleteTask('${t.id}')">🗑️</button>
+            </div>
+          ` : ""}
+        </div>`;
+    }
+
+    /* ─── Render all ────────────────────────── */
+    function renderAll() {
+      renderDashboard();
+      renderTasksPage();
+      renderCalendar();
+      renderChat();
+      renderProgress();
+      renderFocusHistory();
+      renderTimerWidgets();
+    }
+
+    function renderDashboard() {
+      const total = state.tasks.length;
+      const done  = state.tasks.filter(t=>t.completed).length;
+      document.getElementById("kpiTotal").textContent   = total;
+      document.getElementById("kpiPending").textContent = total - done;
+      document.getElementById("kpiDone").textContent    = done;
+      document.getElementById("kpiFocus").textContent   = state.focusHistory.length;
+
+      // Progress bar
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progressPct").textContent  = pct + "%";
+      document.getElementById("progressFill").style.width = pct + "%";
+
+      const prioRank = {HIGH:0,MEDIUM:1,LOW:2};
+      const urgent = [...state.tasks]
+        .filter(t=>!t.completed)
+        .sort((a,b)=>{
+          const da = new Date(`${a.deadlineDate}T${a.deadlineTime}`).getTime();
+          const db = new Date(`${b.deadlineDate}T${b.deadlineTime}`).getTime();
+          return da-db || prioRank[a.priority]-prioRank[b.priority];
+        }).slice(0,4);
+
+      const urgEl = document.getElementById("dashUrgentTasks");
+      urgEl.innerHTML = urgent.length
+        ? urgent.map(t=>renderTaskItem(t,true)).join("")
+        : `<div class="empty-state"><span class="empty-icon">🎉</span>Semua tugas sudah selesai!</div>`;
+
+      const now = Date.now();
+      const week = state.tasks.filter(t=>{
+        const ts = new Date(`${t.deadlineDate}T${t.deadlineTime}`).getTime();
+        return ts >= now-86400000 && ts <= now+7*86400000;
+      });
+      const schEl = document.getElementById("dashWeekSchedule");
+      schEl.innerHTML = week.length
+        ? week.map(t=>renderTaskItem(t,true)).join("")
+        : `<div class="empty-state"><span class="empty-icon">📭</span>Tidak ada jadwal minggu ini.</div>`;
+    }
+
+    function renderTasksPage() {
+      const q    = (document.getElementById("searchInput").value||"").toLowerCase();
+      const stat = document.getElementById("statusFilter").value;
+      const prio = document.getElementById("priorityFilter").value;
+      const filt = state.tasks.filter(t=>{
+        const mq = t.title.toLowerCase().includes(q)||(t.description||"").toLowerCase().includes(q);
+        const ms = stat==="ALL"||(stat==="COMPLETED"?t.completed:!t.completed);
+        const mp = prio==="ALL"||t.priority===prio;
+        return mq && ms && mp;
+      });
+      const el = document.getElementById("tasksList");
+      el.innerHTML = filt.length
+        ? filt.map(t=>renderTaskItem(t,false)).join("")
+        : `<div class="empty-state"><span class="empty-icon">🔍</span>Tidak ada tugas yang cocok.</div>`;
+    }
+
+    function renderCalendar() {
+      const yr = calCursor.getFullYear(), mo = calCursor.getMonth();
+      const names = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      document.getElementById("calendarLabel").textContent = `${names[mo]} ${yr}`;
+
+      const grid = document.getElementById("calendarGrid");
+      const days = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+      let html = days.map(h=>`<div class="cal-day-head">${h}</div>`).join("");
+
+      let dates = [];
+      if (calView==="month") {
+        const first = new Date(yr,mo,1).getDay();
+        const dim   = new Date(yr,mo+1,0).getDate();
+        for (let i=0;i<first;i++) dates.push(null);
+        for (let d=1;d<=dim;d++) dates.push(new Date(yr,mo,d));
+      } else {
+        const base = new Date(selectedDateStr+"T00:00:00");
+        const start = new Date(base);
+        start.setDate(base.getDate()-base.getDay());
+        for (let i=0;i<7;i++) { const d=new Date(start); d.setDate(start.getDate()+i); dates.push(d); }
+      }
+
+      for (const d of dates) {
+        if (!d) { html+=`<div class="cal-cell" style="opacity:.3;pointer-events:none;"></div>`; continue; }
+        const iso = d.toISOString().slice(0,10);
+        const dt  = state.tasks.filter(t=>t.deadlineDate===iso);
+        const pills = dt.slice(0,2).map(t=>{
+          const dl = computeDeadlineStatus(t);
+          return `<div class="cal-pill dl-${dl.code}">${escapeHtml(t.title)}</div>`;
+        }).join("");
+        html+=`<div class="cal-cell ${iso===selectedDateStr?"selected":""}" onclick="selectCalendarDate('${iso}')">
+          <div class="cal-date">${d.getDate()}</div>${pills}</div>`;
+      }
+      grid.innerHTML = html;
+
+      document.getElementById("selectedDateLabel").textContent = `Tugas pada ${selectedDateStr}`;
+      const list = state.tasks.filter(t=>t.deadlineDate===selectedDateStr);
+      document.getElementById("selectedDateTasks").innerHTML = list.length
+        ? list.map(t=>renderTaskItem(t,false)).join("")
+        : `<div class="empty-state"><span class="empty-icon">📅</span>Belum ada tugas di tanggal ini.</div>`;
+    }
+
+    function selectCalendarDate(iso) { selectedDateStr=iso; renderCalendar(); }
+
+    function renderChat() {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = state.chatHistory.map(m=>`<div class="bubble ${m.role}">${escapeHtml(m.text)}</div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderProgress() {
+      const total = state.tasks.length;
+      const done  = state.tasks.filter(t=>t.completed).length;
+      const pct   = total ? Math.round(done/total*100) : 0;
+      const mins  = state.focusHistory.reduce((a,s)=>a+(s.minutes||0),0);
+      document.getElementById("progDone").textContent    = done;
+      document.getElementById("progPending").textContent = total-done;
+      document.getElementById("progPct").textContent     = `${pct}%`;
+      document.getElementById("progMinutes").textContent = `${mins}m`;
+
+      const chart = document.getElementById("focusChart");
+      const days=[];
+      for (let i=6;i>=0;i--) {
+        const d  = new Date(Date.now()-i*86400000);
+        const iso= d.toISOString().slice(0,10);
+        const m  = state.focusHistory.filter(s=>s.date===iso).reduce((a,b)=>a+(b.minutes||0),0);
+        days.push({label:iso.slice(5),mins:m});
+      }
+      const maxM = Math.max(25,...days.map(x=>x.mins));
+      chart.innerHTML = days.map(d=>`
+        <div class="bar-col">
+          <div class="bar-fill" style="height:${Math.max(6,d.mins/maxM*140)}px;" title="${d.mins}m"></div>
+          <div class="bar-label">${d.label}</div>
+        </div>`).join("");
+
+      const doneList = state.tasks.filter(t=>t.completed);
+      document.getElementById("completedHistory").innerHTML = doneList.length
+        ? doneList.map(t=>renderTaskItem(t,true)).join("")
+        : `<div class="empty-state"><span class="empty-icon">📭</span>Belum ada tugas selesai.</div>`;
+    }
+
+    function renderFocusHistory() {
+      const el = document.getElementById("focusHistoryList");
+      el.innerHTML = state.focusHistory.length
+        ? state.focusHistory.slice().reverse().map(s=>`
+            <div class="task-item">
+              <div>
+                <div class="task-title">Sesi ${s.mode.toUpperCase()} (${s.minutes}m)</div>
+                <div class="task-desc">${s.date}</div>
+              </div>
+            </div>`).join("")
+        : `<div class="empty-state"><span class="empty-icon">🕐</span>Belum ada sesi fokus.</div>`;
+    }
+
+    /* ─── Timer ─────────────────────────────── */
+    function getTimerHtml(idPfx) {
+      const sec = Math.max(0, state.timer.remainingSec);
+      const mm  = String(Math.floor(sec/60)).padStart(2,"0");
+      const ss  = String(sec%60).padStart(2,"0");
+      const pct = state.timer.durationSec ? sec/state.timer.durationSec : 1;
+      const circ = 2*Math.PI*90;
+      const offset = circ*(1-pct);
+      const modeColors = { focus:"#7c5dfa", short:"#30d158", long:"#0a84ff" };
+      const col = modeColors[state.timer.mode]||"#7c5dfa";
+      return `
+        <div class="ring-wrap">
+          <svg viewBox="0 0 210 210">
+            <defs>
+              <linearGradient id="rg${idPfx}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${col}" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="${col}"/>
+              </linearGradient>
+              <filter id="glow${idPfx}">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <circle cx="105" cy="105" r="90" stroke="rgba(124,93,250,0.10)" stroke-width="11" fill="none"/>
+            <circle cx="105" cy="105" r="90" stroke="url(#rg${idPfx})" stroke-width="11" fill="none"
+              stroke-linecap="round"
+              stroke-dasharray="${circ}"
+              stroke-dashoffset="${offset}"
+              filter="url(#glow${idPfx})"/>
+          </svg>
+          <div class="ring-text">
+            <div class="ring-time" id="${idPfx}Time">${mm}:${ss}</div>
+            <div class="ring-mode">${state.timer.mode.toUpperCase()}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center;">
+          <button class="btn btn-primary" onclick="toggleTimer()">${state.timer.running?"⏸ Pause":"▶ Start"}</button>
+          <button class="btn btn-glass" onclick="resetTimer()">↺ Reset</button>
+        </div>`;
+    }
+
+    function renderTimerWidgets() {
+      document.getElementById("dashTimerMount").innerHTML = getTimerHtml("dash");
+      document.getElementById("mainTimerMount").innerHTML = getTimerHtml("main");
+    }
+
+    function tickTimer() {
+      if (!state.timer.running || !state.timer.endTimestamp) return;
+      const rem = Math.ceil((state.timer.endTimestamp-Date.now())/1000);
+      if (rem <= 0) {
+        state.timer.running = false;
+        state.timer.remainingSec = 0;
+        state.timer.endTimestamp = null;
+        if (state.timer.mode==="focus") {
+          state.focusHistory.push({ mode:"focus", minutes:Math.max(1,Math.round(state.timer.durationSec/60)), date:new Date().toISOString().slice(0,10) });
+          syncToServer();
+        }
+        renderProgress(); renderFocusHistory();
+        alert("Sesi Focus Timer selesai! 🎉");
+      } else {
+        state.timer.remainingSec = rem;
+      }
+      renderTimerWidgets();
+    }
+
+    function toggleTimer() {
+      if (state.timer.running) {
+        state.timer.running = false;
+        state.timer.remainingSec = Math.max(0,Math.ceil((state.timer.endTimestamp-Date.now())/1000));
+        state.timer.endTimestamp = null;
+      } else {
+        if (state.timer.remainingSec<=0) state.timer.remainingSec = state.timer.durationSec;
+        state.timer.running = true;
+        state.timer.endTimestamp = Date.now()+state.timer.remainingSec*1000;
+      }
+      saveLocal(); renderTimerWidgets();
+    }
+    function resetTimer() {
+      state.timer.running = false; state.timer.endTimestamp = null;
+      state.timer.remainingSec = state.timer.durationSec;
+      saveLocal(); renderTimerWidgets();
+    }
+    function setTimerMode(mode, minutes) {
+      state.timer = { mode, durationSec:minutes*60, remainingSec:minutes*60, running:false, endTimestamp:null };
+      saveLocal(); renderTimerWidgets();
+    }
+
+    /* ─── Navigation ─────────────────────────── */
+    function switchPage(page) {
+      document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+      document.getElementById(`page-${page}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+      document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+      const titles = {
+        dashboard:"Dashboard", tasks:"My Tasks", calendar:"Study Calendar",
+        ai:"AI Assistant", progress:"Progress Tracking", timer:"Focus Timer"
+      };
+      const subs = {
+        dashboard:"Ringkasan tugas, jadwal, fokus, dan asisten AI kamu.",
+        tasks:"Kelola semua tugas kuliahmu di sini.",
+        calendar:"Lihat dan atur jadwal belajarmu secara visual.",
+        ai:"Chat dengan AI untuk strategi belajar terbaik.",
+        progress:"Pantau perkembangan dan produktivitasmu.",
+        timer:"Sesi Pomodoro untuk fokus maksimal."
+      };
+      document.getElementById("pageTitle").textContent    = titles[page]||"Studyflow";
+      document.getElementById("pageSubtitle").textContent = subs[page]||"";
+    }
+
+    /* ─── Task CRUD ──────────────────────────── */
+    function openEditTask(id) {
+      const t = state.tasks.find(x=>x.id===id);
+      if (!t) return;
+      document.getElementById("modalTitle").textContent = "Edit Tugas";
+      document.getElementById("taskId").value       = t.id;
+      document.getElementById("taskTitle").value    = t.title;
+      document.getElementById("taskDesc").value     = t.description||"";
+      document.getElementById("taskDate").value     = t.deadlineDate;
+      document.getElementById("taskTime").value     = t.deadlineTime;
+      document.getElementById("taskPriority").value = t.priority;
+      document.getElementById("taskModal").classList.add("open");
+    }
+    function toggleTaskDone(id) {
+      const t = state.tasks.find(x=>x.id===id);
+      if (!t) return;
+      t.completed = !t.completed;
+      t.completedAt = t.completed ? Date.now() : null;
+      syncToServer(); renderAll();
+    }
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x=>x.id!==id);
+      syncToServer(); renderAll();
+    }
+
+    /* ─── Chat ───────────────────────────────── */
+    async function sendChat(text) {
+      if (!text.trim()) return;
+      switchPage("ai");
+      state.chatHistory.push({ id:String(Date.now()), role:"user", text:text.trim(), timestamp:Date.now() });
+      const lid = "loading-"+Date.now();
+      state.chatHistory.push({ id:lid, role:"assistant", text:"✨ Sedang memproses…", timestamp:Date.now() });
+      renderChat();
+      try {
+        const res  = await fetch("/api/chat",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ message:text.trim(), tasksContext:state.tasks, history:state.chatHistory.filter(x=>x.id!==lid) })});
+        const data = await res.json();
+        state.chatHistory = state.chatHistory.filter(x=>x.id!==lid);
+        state.chatHistory.push({ id:String(Date.now()+1), role:"assistant", text:res.ok?data.reply:`Error: ${data.error||"Gagal memanggil Gemini API"}`, timestamp:Date.now() });
+      } catch {
+        state.chatHistory = state.chatHistory.filter(x=>x.id!==lid);
+        state.chatHistory.push({ id:String(Date.now()+1), role:"assistant", text:"Error: Tidak dapat terhubung ke backend.", timestamp:Date.now() });
+      }
+      await syncToServer(); renderChat();
+    }
+    function goToAIWithPrompt(p) { sendChat(p); }
+    function clearChatHistory() { state.chatHistory=[]; syncToServer(); renderChat(); }
+
+    /* ─── Event wiring ───────────────────────── */
+    document.querySelectorAll("[data-page]").forEach(el=>{
+      el.addEventListener("click",()=>switchPage(el.dataset.page));
+    });
+
+    document.getElementById("toggleSidebarBtn").addEventListener("click",()=>{
+      document.getElementById("appShell").classList.toggle("collapsed");
+    });
+    document.getElementById("contrastBtn").addEventListener("click",()=>{
+      const isDark = document.body.classList.toggle("dark-mode");
+      document.getElementById("contrastBtn").textContent = isDark ? "☀️ Mode Terang" : "🌙 Mode Gelap";
+    });
+
+    function openAddTaskModal() {
+      document.getElementById("modalTitle").textContent = "Tambah Tugas Baru";
+      document.getElementById("taskForm").reset();
+      document.getElementById("taskId").value   = "";
+      document.getElementById("taskDate").value = selectedDateStr;
+      document.getElementById("taskTime").value = "23:59";
+      document.getElementById("taskModal").classList.add("open");
+    }
+    document.getElementById("openTaskModalBtn").addEventListener("click", openAddTaskModal);
+    document.getElementById("addTaskOnSelectedDateBtn").addEventListener("click", openAddTaskModal);
+    document.getElementById("closeModalBtn").addEventListener("click",()=>{
+      document.getElementById("taskModal").classList.remove("open");
+    });
+    document.getElementById("taskModal").addEventListener("click",e=>{
+      if (e.target===document.getElementById("taskModal")) document.getElementById("taskModal").classList.remove("open");
+    });
+
+    document.getElementById("taskForm").addEventListener("submit",e=>{
+      e.preventDefault();
+      const id = document.getElementById("taskId").value;
+      const payload = {
+        id: id||"task-"+Date.now(),
+        title: document.getElementById("taskTitle").value.trim(),
+        description: document.getElementById("taskDesc").value.trim(),
+        deadlineDate: document.getElementById("taskDate").value,
+        deadlineTime: document.getElementById("taskTime").value,
+        priority: document.getElementById("taskPriority").value,
+        completed: false,
+        createdAt: Date.now(),
+        completedAt: null
+      };
+      if (id) {
+        const idx = state.tasks.findIndex(x=>x.id===id);
+        if (idx!==-1) state.tasks[idx]={ ...state.tasks[idx], ...payload, completed:state.tasks[idx].completed };
+      } else {
+        state.tasks.unshift(payload);
+      }
+      document.getElementById("taskModal").classList.remove("open");
+      syncToServer(); renderAll();
+    });
+
+    document.getElementById("chatForm").addEventListener("submit",e=>{
+      e.preventDefault();
+      const inp = document.getElementById("chatInput");
+      const val = inp.value; inp.value="";
+      sendChat(val);
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderTasksPage);
+    document.getElementById("statusFilter").addEventListener("change", renderTasksPage);
+    document.getElementById("priorityFilter").addEventListener("change", renderTasksPage);
+
+    document.getElementById("prevMonthBtn").addEventListener("click",()=>{ calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(); });
+    document.getElementById("nextMonthBtn").addEventListener("click",()=>{ calCursor.setMonth(calCursor.getMonth()+1); renderCalendar(); });
+    document.getElementById("viewMonthBtn").addEventListener("click",()=>{ calView="month"; renderCalendar(); });
+    document.getElementById("viewWeekBtn").addEventListener("click",()=>{ calView="week"; renderCalendar(); });
+
+    document.getElementById("applyCustomMinutesBtn").addEventListener("click",()=>{
+      const m = Math.max(1,Math.min(180,Number(document.getElementById("customMinutesInput").value)||25));
+      setTimerMode("focus",m);
+    });
+
+    setInterval(tickTimer, 500);
+    loadInitialData();
+  </script>
+</body>
+</html>
